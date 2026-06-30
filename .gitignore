@@ -15,3 +15,9 @@ data/cms.gov
 data/**
 
 .DS_Store
+
+# Secrets
+.env
+
+# Logs de sesiones
+logs/

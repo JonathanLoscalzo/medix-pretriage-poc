@@ -4,7 +4,7 @@ Ejecutar con: make integration-openfda
 """
 
 import pytest
-from vendors.openfda import OpenFDAClient
+from medix.vendors.openfda import OpenFDAClient
 
 pytestmark = pytest.mark.integration
 

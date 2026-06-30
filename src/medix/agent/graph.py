@@ -1,0 +1,52 @@
+"""
+Grafo LangGraph del agente de triage Medix.
+
+Flujo por invocación:
+  START → interview → (completo?) → triage_react → output → END
+                    ↓ (no completo)
+                   END   ← el CLI agrega el HumanMessage y re-invoca
+
+triage_react usa create_agent (langchain.agents):
+  - system_prompt: TRIAGE_SYSTEM
+  - response_format: TriageOutput  →  structured output integrado
+
+Si el triage pide clarificación (needs_clarification=True), la pregunta queda
+en los mensajes. El CLI la muestra y el usuario responde en la próxima invocación.
+No se hace loop dentro del grafo porque necesitaría input del usuario.
+"""
+
+from langgraph.graph import StateGraph, START, END
+
+from medix.agent.state import MedixState
+from medix.agent.nodes import (
+    interview_node,
+    triage_react_node,
+    output_node,
+)
+
+
+def _after_interview(state: MedixState) -> str:
+    return "triage_react" if state.get("interview_complete") else END
+
+
+def build_graph() -> StateGraph:
+    graph = StateGraph(MedixState)
+
+    graph.add_node("interview", interview_node)
+    graph.add_node("triage_react", triage_react_node)
+    graph.add_node("output", output_node)
+
+    graph.add_edge(START, "interview")
+    graph.add_conditional_edges(
+        "interview",
+        _after_interview,
+        {"triage_react": "triage_react", END: END},
+    )
+    # triage_react siempre termina en output — la clarificación necesita
+    # input del usuario, que ocurre en el CLI (no dentro del grafo).
+    graph.add_edge("triage_react", "output")
+
+    return graph.compile()
+
+
+medix_graph = build_graph()

@@ -11,7 +11,7 @@ from rich.table import Table
 from rich import box
 from rich.text import Text
 
-from triage import TriageEngine, PatientProfile, TriageFlag
+from medix.triage import TriageEngine, PatientProfile, TriageFlag
 
 console = Console()
 

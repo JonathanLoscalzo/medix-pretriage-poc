@@ -4,7 +4,7 @@ Ejecutar con: make integration-medlineplus
 """
 
 import pytest
-from vendors.medlineplus import MedlinePlusClient
+from medix.vendors.medlineplus import MedlinePlusClient
 
 pytestmark = pytest.mark.integration
 

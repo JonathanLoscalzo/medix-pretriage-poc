@@ -11,9 +11,9 @@ Dado el perfil del paciente, verifica:
 from dataclasses import dataclass, field
 from typing import Optional
 
-from vendors.rxnorm import RxNormClient
-from vendors.openfda import OpenFDAClient
-from vendors.chembl import ChEMBLClient
+from medix.vendors.rxnorm import RxNormClient
+from medix.vendors.openfda import OpenFDAClient
+from medix.vendors.chembl import ChEMBLClient
 
 # ── Modelos de input/output ─────────────────────────────────────────────────
 
