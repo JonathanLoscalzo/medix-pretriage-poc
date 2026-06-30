@@ -12,8 +12,11 @@ import logging
 import os
 from datetime import datetime
 from pathlib import Path
+from typing import Any
+from uuid import UUID
 
 from langchain_aws import ChatBedrockConverse
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain.agents import create_agent
 
@@ -41,6 +44,65 @@ def _log_event(event_type: str, data: dict) -> None:
     }
     with open(_log_file, "a") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+class _ToolLogger(BaseCallbackHandler):
+    """Captura entradas/salidas de tools y pasos intermedios del agente ReAct."""
+
+    # ── LLM calls ────────────────────────────────────────────────────────────
+
+    def on_chat_model_start(
+        self,
+        serialized: dict[str, Any],
+        messages: list[list[Any]],
+        *,
+        run_id: UUID,
+        **kwargs: Any,
+    ) -> None:
+        # Serializar solo el texto de cada mensaje para no inflar el log
+        flat = [{"role": type(m).__name__, "content": str(m.content)[:500]} for turn in messages for m in turn]
+        _log_event("llm_start", {"messages": flat, "run_id": str(run_id)})
+
+    def on_llm_end(self, response: Any, *, run_id: UUID, **kwargs: Any) -> None:
+        # response es un LLMResult; extraer el texto de la primera generación
+        try:
+            text = response.generations[0][0].text[:500]
+        except Exception:
+            text = str(response)[:500]
+        _log_event("llm_end", {"response": text, "run_id": str(run_id)})
+
+    # ── Tool calls ────────────────────────────────────────────────────────────
+
+    def on_tool_start(self, serialized: dict[str, Any], input_str: str, *, run_id: UUID, **kwargs: Any) -> None:
+        _log_event(
+            "tool_start",
+            {
+                "tool": serialized.get("name", "unknown"),
+                "input": input_str,
+                "run_id": str(run_id),
+            },
+        )
+
+    def on_tool_end(self, output: Any, *, run_id: UUID, **kwargs: Any) -> None:
+        _log_event(
+            "tool_end",
+            {
+                "output": str(output)[:2000],
+                "run_id": str(run_id),
+            },
+        )
+
+    def on_tool_error(self, error: BaseException, *, run_id: UUID, **kwargs: Any) -> None:
+        _log_event(
+            "tool_error",
+            {
+                "error": str(error),
+                "run_id": str(run_id),
+            },
+        )
+
+
+_tool_logger = _ToolLogger()
 
 
 # ── LLMs ─────────────────────────────────────────────────────────────────────
@@ -176,18 +238,13 @@ def triage_react_node(state: MedixState) -> dict:
         "Llamá todas las que sean necesarias antes de concluir."
     )
 
-    result = _triage_agent.invoke({"messages": [HumanMessage(content=triage_prompt)]})
-
-    # Loguear tool calls
-    tools_used: list[str] = []
-    for msg in result.get("messages", []):
-        if isinstance(msg, AIMessage):
-            for tc in getattr(msg, "tool_calls", None) or []:
-                tools_used.append(tc["name"])
-                _log_event("tool_call", {"tool": tc["name"], "args": tc.get("args", {})})
+    result = _triage_agent.invoke(
+        {"messages": [HumanMessage(content=triage_prompt)]},
+        config={"callbacks": [_tool_logger]},
+    )
 
     output: TriageOutput = result["structured_response"]
-    _log_event("triage_react_complete", {"tools_used": tools_used, **output.model_dump()})
+    _log_event("triage_react_complete", output.model_dump())
 
     # Formatear para el usuario
     flag_lines = []
