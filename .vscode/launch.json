@@ -1,0 +1,59 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Tests (unit)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/", "-v", "-m", "not integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Tests (integration — all)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/integration/", "-v", "-m", "integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Tests (integration — rxnorm)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/integration/test_rxnorm.py", "-v", "-m", "integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Tests (integration — openfda)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/integration/test_openfda.py", "-v", "-m", "integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Tests (integration — medlineplus)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/integration/test_medlineplus.py", "-v", "-m", "integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Tests (integration — chembl)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["tests/integration/test_chembl.py", "-v", "-m", "integration"],
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ]
+}
