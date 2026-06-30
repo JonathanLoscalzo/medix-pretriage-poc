@@ -4,7 +4,7 @@ Ejecutar con: make integration-chembl
 """
 
 import pytest
-from src.vendors.chembl import ChEMBLClient
+from vendors.chembl import ChEMBLClient
 
 pytestmark = pytest.mark.integration
 

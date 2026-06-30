@@ -4,7 +4,7 @@ Ejecutar con: make integration-rxnorm
 """
 
 import pytest
-from src.vendors.rxnorm import RxNormClient, TTY
+from vendors.rxnorm import RxNormClient, TTY
 
 pytestmark = pytest.mark.integration
 
