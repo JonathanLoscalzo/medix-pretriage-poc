@@ -1,0 +1,26 @@
+[project]
+name = "medix"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pytest>=9.1.1",
+    "requests>=2.34.2",
+]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not integration'"
+markers = [
+    "integration: tests que llaman APIs reales (excluidos por defecto)",
+]
+
+[dependency-groups]
+dev = [
+    "prek>=0.4.8",
+    "pytest>=9.1.1",
+    "ruff>=0.15.21",
+]
+
+[tool.ruff]
+line-length = 120
