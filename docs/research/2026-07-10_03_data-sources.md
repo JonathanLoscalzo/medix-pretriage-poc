@@ -57,15 +57,26 @@
 - Estado: **candidato a descargar localmente** (archivo manejable, CC0, sin registro)
 
 **HPO — Human Phenotype Ontology**
+- Mantenida por: Monarch Initiative / JAX (Jackson Laboratory)
 - Fuente: https://hpo.jax.org
-- API: https://hpo.jax.org/data/api (endpoints REST, sin auth)
-- Descarga ontología: https://hpo.jax.org/data/ontology (link directo al JSON más reciente)
+- Descarga JSON: `http://purl.obolibrary.org/obo/hp.json`
 - Formato: JSON OBO Graph — misma estructura que HumanDO.json (nodos con `id`, `lbl`, `meta`)
+- Licencia: CC0
+- Archivo local: `data/hpo.jax.org/hp.json`
 - Qué da: mapeo enfermedad → fenotipos/síntomas clínicos. Cubre el gap más crítico del pipeline: "¿qué síntomas tiene esta enfermedad?"
 - Estructura: términos HP (ej: HP:0001945 = fiebre), relacionados con enfermedades vía OMIM/ORPHA IDs
 - Para qué sirve: permitir que el usuario describa síntomas en lugar de diagnósticos, y que el sistema infiera condiciones probables
-- Estado: **API disponible** (con timeouts frecuentes en la fecha de consulta); descarga local más confiable
 - Nota: HPO y DO son complementarios — DO define la jerarquía de enfermedades, HPO mapea cada enfermedad a sus síntomas
+
+**MAxO — Medical Action Ontology**
+- Mantenida por: Monarch Initiative — https://monarchinitiative.org
+- Repo: https://github.com/monarch-initiative/MAxO
+- Descarga JSON: `http://purl.obolibrary.org/obo/maxo.json`
+- Licencia: CC-BY 4.0
+- Archivo local: `data/monarchinitiative.org/maxo.json`
+- Qué da: ontología de acciones médicas — procedimientos, intervenciones, terapias, tratamientos y recomendaciones clínicas
+- Para qué sirve: en fases avanzadas, relacionar enfermedades con sus tratamientos estándar (ej: diabetes tipo 2 → metformina como primera línea)
+- Estado: descargado en phase0; uso diferido para fases posteriores al POC
 
 ---
 
