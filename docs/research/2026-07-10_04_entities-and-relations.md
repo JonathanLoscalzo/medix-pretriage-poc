@@ -121,6 +121,23 @@ Los gaps más relevantes para triage de interacciones son:
 | **UMLS** | ⏳ Pendiente de evaluar |
 | **DailyMed** | ⏳ Nice to have — label estructurado alternativo a OpenFDA |
 
+### DO vs HPO — diferencia clave
+
+Aunque ambas son ontologías médicas en formato JSON OBO Graph, cubren cosas distintas y se complementan:
+
+| | Disease Ontology (`HumanDO.json`) | Human Phenotype Ontology (`hp.json`) |
+|---|---|---|
+| **Pregunta que responde** | ¿Qué enfermedades existen y cómo se relacionan? | ¿Qué síntomas/fenotipos tiene cada enfermedad? |
+| **Unidad** | Enfermedad (DOID) | Fenotipo/síntoma (HP term) |
+| **Jerarquía** | DM tipo 2 → DM → enfermedad metabólica | poliuria, sed excesiva, visión borrosa → DM |
+| **Cross-refs** | ICD-10, MeSH, SNOMED, OMIM, UMLS | OMIM, ORPHA (enfermedades raras) |
+| **Uso en Medix** | Normalizar condición del paciente antes de buscar en OpenFDA | Inferir diagnóstico a partir de síntomas (feature futura) |
+| **Fuente** | disease-ontology.org (Univ. de Maryland) | hpo.jax.org (Monarch Initiative / JAX) |
+
+En resumen: DO es el *diccionario de enfermedades*; HPO es el *mapa síntoma → enfermedad*. Para el POC actual solo usamos DO. HPO entra cuando el usuario describe síntomas en lugar de diagnósticos.
+
+---
+
 ### Sobre efectos adversos y contraindicaciones
 
 OpenFDA incluye secciones `adverse_reactions` y `contraindications` en los labels, pero como **texto libre narrativo** — no datos estructurados. Para el POC alcanza con extraer el texto; para producción se necesitaría una base curada (Micromedex, DrugBank) o NLP sobre el texto de OpenFDA para convertirlo a entidades estructuradas.
