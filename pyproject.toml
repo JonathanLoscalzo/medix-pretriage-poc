@@ -26,12 +26,14 @@ dependencies = [
     "questionary>=2.0.1",
     "requests>=2.34.2",
     "rich>=13.0.0",
+    "aiogram>=3.0.0",
 ]
 
 [project.scripts]
 medix = "medix.cli:main"
 medix-agent-lg = "medix.agent.langgraph.cli:main"
 medix-agent-st = "medix.agent.strands.cli:main"
+medix-telegram = "medix.agent.strands.telegram_bot:main"
 
 [tool.pytest.ini_options]
 addopts = "-m 'not integration'"
@@ -54,3 +56,4 @@ line-length = 120
 
 [tool.ruff.lint.per-file-ignores]
 "src/medix/agent/**/cli.py" = ["E402"]
+"src/medix/agent/**/telegram_bot.py" = ["E402"]
