@@ -20,6 +20,7 @@ dependencies = [
     "langchain>=0.3.0",
     "langchain-aws>=0.2.0",
     "langgraph>=0.2.0",
+    "strands-agents>=0.1.0",
     "python-dotenv>=1.0.0",
     "pytest>=9.1.1",
     "questionary>=2.0.1",
@@ -29,7 +30,8 @@ dependencies = [
 
 [project.scripts]
 medix = "medix.cli:main"
-medix-agent = "medix.agent.cli:main"
+medix-agent-lg = "medix.agent.langgraph.cli:main"
+medix-agent-st = "medix.agent.strands.cli:main"
 
 [tool.pytest.ini_options]
 addopts = "-m 'not integration'"
@@ -51,4 +53,4 @@ dev = [
 line-length = 120
 
 [tool.ruff.lint.per-file-ignores]
-"src/medix/agent/cli.py" = ["E402"]
+"src/medix/agent/**/cli.py" = ["E402"]

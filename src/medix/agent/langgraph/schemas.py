@@ -37,6 +37,18 @@ class InterviewOutput(BaseModel):
             "pain_radiation, pain_severity, pain_timing"
         ),
     )
+    patient_summary: str = Field(
+        default="",
+        description=(
+            "Resumen estructurado COMPLETO del paciente para el médico de triage. "
+            "Completar SOLO cuando complete=True. Dejar vacío si complete=False. "
+            "Incluir TODOS los datos recolectados durante la entrevista completa "
+            "(no solo el turno actual): edad, sexo, peso, medicación actual, "
+            "nuevo medicamento solicitado, alergias, condiciones crónicas, "
+            "síntomas con caracterización OPQRST, hábitos, historia reciente. "
+            "Formato legible para un médico, en español."
+        ),
+    )
 
 
 class TriageFlag(BaseModel):
@@ -51,6 +63,15 @@ class TriageFlag(BaseModel):
     title: str = Field(description="Título corto del hallazgo")
     detail: str = Field(description="Explicación clínica en español, máximo 2 oraciones")
     drugs_involved: list[str] = Field(default_factory=list)
+    source: str = Field(
+        description=(
+            "Fuente exacta del hallazgo: tool usada + dato clave encontrado. "
+            "Ejemplos: 'check_drug_interaction(warfarin, aspirin) — texto FDA label', "
+            "'get_drug_label(warfarina) — sección drug_interactions', "
+            "'get_drug_class(ibuprofeno) — ATC M01AE01 misma clase que naproxeno'. "
+            "OBLIGATORIO. Solo citar lo que devolvió la tool, nunca inventar referencias."
+        )
+    )
 
 
 class TriageOutput(BaseModel):

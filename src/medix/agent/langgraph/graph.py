@@ -17,8 +17,8 @@ No se hace loop dentro del grafo porque necesitaría input del usuario.
 
 from langgraph.graph import StateGraph, START, END
 
-from medix.agent.state import MedixState
-from medix.agent.nodes import (
+from medix.agent.langgraph.state import MedixState
+from medix.agent.langgraph.nodes import (
     interview_node,
     triage_react_node,
     output_node,

@@ -1,9 +1,9 @@
 """
-Tools que el agente puede llamar durante el triage.
-Wrappers de los vendors existentes, con firmas simples para el LLM.
+Lógica pura de las tools de triage — sin decorator de ningún framework.
+Cada implementación (langgraph/, strands/) importa estas funciones
+y las envuelve con su propio @tool.
 """
 
-from langchain_core.tools import tool
 from medix.vendors.rxnorm import RxNormClient
 from medix.vendors.openfda import OpenFDAClient
 from medix.vendors.chembl import ChEMBLClient
@@ -15,7 +15,6 @@ _chembl = ChEMBLClient()
 _medlineplus = MedlinePlusClient()
 
 
-@tool
 def resolve_drug(name: str) -> str:
     """
     Normaliza el nombre de un medicamento a su nombre canónico.
@@ -28,10 +27,9 @@ def resolve_drug(name: str) -> str:
     compound = _chembl.resolve(name)
     if compound:
         return compound.pref_name
-    return name  # devolver como vino si no se puede normalizar
+    return name
 
 
-@tool
 def check_drug_interaction(drug_a: str, drug_b: str) -> str:
     """
     Busca interacciones documentadas entre dos medicamentos.
@@ -46,7 +44,6 @@ def check_drug_interaction(drug_a: str, drug_b: str) -> str:
     return "\n\n".join(mentions[:2])
 
 
-@tool
 def get_drug_label(drug_name: str) -> str:
     """
     Obtiene el label oficial FDA de un medicamento: contraindicaciones,
@@ -69,7 +66,6 @@ def get_drug_label(drug_name: str) -> str:
     return "\n\n".join(parts) if parts else f"Label encontrado para {drug_name} pero sin secciones relevantes."
 
 
-@tool
 def get_drug_class(drug_name: str) -> str:
     """
     Obtiene la clasificación ATC del medicamento (clase terapéutica).
@@ -83,10 +79,9 @@ def get_drug_class(drug_name: str) -> str:
     return f"{compound.pref_name}: ATC {', '.join(compound.atc_codes)}"
 
 
-@tool
 def get_drug_indications(drug_name: str) -> str:
     """
-    Obtiene las indicaciones clínicas aprobadas para un medicamento (para qué enfermedades está aprobado).
+    Obtiene las indicaciones clínicas aprobadas para un medicamento.
     """
     compound = _chembl.resolve(drug_name)
     if not compound:
@@ -98,12 +93,10 @@ def get_drug_indications(drug_name: str) -> str:
     return f"{compound.pref_name} — indicaciones aprobadas:\n" + "\n".join(lines)
 
 
-@tool
 def get_patient_info(topic: str) -> str:
     """
     Busca información educativa sobre un medicamento o condición médica en MedlinePlus.
     Retorna un resumen en español si está disponible.
-    Útil para explicarle al paciente qué es un medicamento o una condición.
     """
     results = _medlineplus.search(topic, lang="Spanish")
     if not results:
@@ -112,17 +105,3 @@ def get_patient_info(topic: str) -> str:
         return f"No se encontró información en MedlinePlus para '{topic}'."
     first = results[0]
     return f"{first.title}: {first.snippet}"
-
-
-# Lista exportable para el agente
-TRIAGE_TOOLS = [
-    resolve_drug,
-    check_drug_interaction,
-    get_drug_label,
-    get_drug_class,
-    get_drug_indications,
-    get_patient_info,
-]
-
-# Mapa nombre → función para despachar tool calls reales
-TOOL_MAP: dict = {t.name: t for t in TRIAGE_TOOLS}

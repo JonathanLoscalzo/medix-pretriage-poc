@@ -19,8 +19,8 @@ from rich.panel import Panel
 from rich.rule import Rule
 from rich import box
 
-from medix.agent.graph import medix_graph
-from medix.agent.state import MedixState
+from medix.agent.langgraph.graph import medix_graph
+from medix.agent.langgraph.state import MedixState
 
 console = Console()
 

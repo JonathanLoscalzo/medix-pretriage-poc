@@ -20,10 +20,10 @@ from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain.agents import create_agent
 
-from medix.agent.state import MedixState
-from medix.agent.prompts import INTERVIEW_SYSTEM, TRIAGE_SYSTEM
-from medix.agent.tools import TRIAGE_TOOLS
-from medix.agent.schemas import InterviewOutput, TriageOutput
+from medix.agent.langgraph.state import MedixState
+from medix.agent.langgraph.prompts import INTERVIEW_SYSTEM, TRIAGE_SYSTEM
+from medix.agent.langgraph.tools import TRIAGE_TOOLS
+from medix.agent.langgraph.schemas import InterviewOutput, TriageOutput
 
 # ── Logging a archivo ────────────────────────────────────────────────────────
 
@@ -250,7 +250,8 @@ def triage_react_node(state: MedixState) -> dict:
     flag_lines = []
     for f in output.flags:
         emoji = {"HIGH": "🔴", "MEDIUM": "🟡", "LOW": "🟢"}.get(f.severity, "•")
-        flag_lines.append(f"{emoji} **{f.title}**: {f.detail}")
+        source = f"\n  _Fuente: {f.source}_" if getattr(f, "source", None) else ""
+        flag_lines.append(f"{emoji} **{f.title}**: {f.detail}{source}")
     flags_text = "\n".join(flag_lines) + "\n\n" if flag_lines else ""
     steps_text = "\n".join(f"→ {s}" for s in output.next_steps)
     visible = f"{flags_text}{output.summary}\n\n**Pasos sugeridos:**\n{steps_text}"
