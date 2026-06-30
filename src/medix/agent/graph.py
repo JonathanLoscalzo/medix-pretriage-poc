@@ -25,6 +25,17 @@ from medix.agent.nodes import (
 )
 
 
+def _route_start(state: MedixState) -> str:
+    """
+    Si ya corrió el triage y espera clarificación, el CLI agregó el HumanMessage
+    de respuesta — ir directo a triage_react, no pasar por interview.
+    En cualquier otro caso, empezar por interview.
+    """
+    if state.get("triage_output") and state.get("needs_clarification"):
+        return "triage_react"
+    return "interview"
+
+
 def _after_interview(state: MedixState) -> str:
     return "triage_react" if state.get("interview_complete") else END
 
@@ -36,14 +47,12 @@ def build_graph() -> StateGraph:
     graph.add_node("triage_react", triage_react_node)
     graph.add_node("output", output_node)
 
-    graph.add_edge(START, "interview")
+    graph.add_conditional_edges(START, _route_start, {"interview": "interview", "triage_react": "triage_react"})
     graph.add_conditional_edges(
         "interview",
         _after_interview,
         {"triage_react": "triage_react", END: END},
     )
-    # triage_react siempre termina en output — la clarificación necesita
-    # input del usuario, que ocurre en el CLI (no dentro del grafo).
     graph.add_edge("triage_react", "output")
 
     return graph.compile()
