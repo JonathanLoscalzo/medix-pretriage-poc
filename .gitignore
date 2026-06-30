@@ -11,4 +11,7 @@ wheels/
 
 data/raw
 data/medix.db
+data/cms.gov
+data/**
+
 .DS_Store
