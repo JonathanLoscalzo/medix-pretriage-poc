@@ -7,12 +7,13 @@ y las envuelve con su propio @tool.
 from medix.vendors.rxnorm import RxNormClient
 from medix.vendors.openfda import OpenFDAClient
 from medix.vendors.chembl import ChEMBLClient
-from medix.vendors.medlineplus import MedlinePlusClient
+from medix.vendors.medlineplus import MedlinePlusClient, MedlinePlusConnectClient
 
 _rxnorm = RxNormClient()
 _openfda = OpenFDAClient()
 _chembl = ChEMBLClient()
 _medlineplus = MedlinePlusClient()
+_mlp_connect = MedlinePlusConnectClient()
 
 
 def resolve_drug(name: str) -> str:
@@ -95,13 +96,70 @@ def get_drug_indications(drug_name: str) -> str:
 
 def get_patient_info(topic: str) -> str:
     """
-    Busca información educativa sobre un medicamento o condición médica en MedlinePlus.
-    Retorna un resumen en español si está disponible.
+    Busca información educativa sobre una condición médica o medicamento en MedlinePlus.
+    Retorna resumen en español si está disponible, inglés como fallback.
+    Incluye la URL del artículo para compartir con el paciente.
+
+    Para condiciones: buscar por nombre (ej: "diabetes", "hypertension").
+    Para medicamentos: busca en health topics — para la página específica del
+    medicamento (dosis, efectos, etc.) usar get_drug_page_medlineplus.
     """
-    results = _medlineplus.search(topic, lang="Spanish")
+    # Intentar primero en español
+    results = _medlineplus.search(topic, lang="es", retmax=3)
     if not results:
-        results = _medlineplus.search(topic, lang="English")
+        results = _medlineplus.search(topic, lang="en", retmax=3)
     if not results:
         return f"No se encontró información en MedlinePlus para '{topic}'."
     first = results[0]
-    return f"{first.title}: {first.snippet}"
+    out = f"{first.title}\nURL: {first.url}"
+    text = first.summary or first.snippet
+    if text:
+        # strip HTML tags simply
+        import re
+
+        clean = re.sub(r"<[^>]+>", "", text)[:400]
+        out += f"\nResumen: {clean}"
+    return out
+
+
+def get_drug_page_medlineplus(drug_name: str) -> str:
+    """
+    Busca la página oficial de información de un medicamento en MedlinePlus.
+
+    Usa MedlinePlus Connect con el nombre del medicamento para obtener la página
+    de información para pacientes (ASHP), que incluye: usos, efectos secundarios,
+    precauciones especiales, dosificación e instrucciones de almacenamiento.
+
+    Llamar para CADA medicamento mencionado en el caso (actual y nuevo solicitado).
+    También llamar cuando el paciente pregunta sobre un medicamento específico.
+
+    Args:
+        drug_name: Nombre del medicamento (genérico o de marca, en inglés o español)
+
+    Returns:
+        Página(s) de MedlinePlus con título, URL y descripción breve.
+        La URL es el recurso principal para compartir con el paciente.
+    """
+    # Primero intentar en inglés (mejor cobertura por nombre de texto)
+    pages = _mlp_connect.get_drug_info(drug_name, lang="en")
+
+    # URL del Web Application para compartir con el paciente (HTML legible)
+    patient_url = _mlp_connect.patient_url_drug(drug_name=drug_name, lang="es")
+
+    if not pages:
+        return (
+            f"No se encontró página específica de '{drug_name}' en MedlinePlus.\nPágina para el paciente: {patient_url}"
+        )
+
+    # Filtrar solo páginas de druginfo (no health topics genéricos)
+    drug_pages = [p for p in pages if "druginfo" in p.url]
+    display = drug_pages if drug_pages else pages[:2]
+
+    lines = [f"Información de '{drug_name}' en MedlinePlus:"]
+    for p in display[:2]:
+        lines.append(f"\n  📄 {p.title}")
+        lines.append(f"     URL artículo: {p.url}")
+        if p.summary:
+            lines.append(f"     Resumen: {p.summary[:300]}")
+    lines.append(f"\n  🔗 Página para el paciente (español): {patient_url}")
+    return "\n".join(lines)

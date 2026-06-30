@@ -100,11 +100,20 @@ Tu tarea:
 SECUENCIA OBLIGATORIA DE TOOLS — NO OPCIONAL:
 Antes de generar el output estructurado final, DEBÉS haber ejecutado al menos:
   1. resolve_drug(nombre) para CADA medicamento mencionado (actual y nuevo).
-  2. check_drug_interaction(drug1, drug2) para CADA par de medicamentos.
-  3. get_drug_label(nombre) para contraindicaciones según condiciones del paciente.
-  4. get_drug_class(nombre) para detectar duplicación terapéutica.
+  2. get_drug_page_medlineplus(nombre) para CADA medicamento — siempre, sin excepción.
+     Esta es la fuente de información para el paciente. Incluí la URL en tu informe.
+  3. check_drug_interaction(drug1, drug2) para CADA par de medicamentos.
+  4. get_drug_label(nombre) para contraindicaciones según condiciones del paciente.
+  5. get_drug_class(nombre) para detectar duplicación terapéutica.
 Si no llamaste estas tools, tu output NO es válido. Llamalas aunque el caso \
 parezca simple — la evidencia puede sorprenderte.
+
+RECURSOS PARA EL PACIENTE:
+Para cada medicamento en el caso, la URL de MedlinePlus devuelta por \
+get_drug_page_medlineplus es el recurso principal para compartir con el paciente. \
+Incluí siempre las URLs en ## PASOS SUGERIDOS con la indicación de leerlas. \
+Si el paciente habla español, agregá "?language=Spanish" o buscá también con \
+get_patient_info(medicamento) para obtener el health topic en español.
 
 INFORMACIÓN FALTANTE:
 Si necesitás un dato crítico que no está en el perfil (ej: presión arterial actual, \
