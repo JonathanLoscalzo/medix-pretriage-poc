@@ -37,7 +37,7 @@
 - Por qué: complementa RxNorm para drogas con nombre en español que RxNorm no reconoce; aporta indicaciones clínicas no disponibles en OpenFDA
 - Nota: DB completa disponible para descarga (~20 GB); diferido para fase posterior
 
-### Archivo local (referencia)
+### Archivos locales (referencia y ontologías)
 
 **ICD-10-CM 2025 (CMS)**
 - Fuente: https://www.cms.gov/medicare/coding-billing/icd-10-codes
@@ -46,9 +46,37 @@
 - 74,879 códigos de enfermedades, FY2027 (efectivo octubre 2026)
 - Uso: lookup de código → nombre legible. No se usa para inferencia.
 
+**Human Disease Ontology (DO)**
+- Fuente: https://disease-ontology.org / https://github.com/DiseaseOntology/HumanDiseaseOntology
+- Descarga: JSON directo sin registro — `https://raw.githubusercontent.com/DiseaseOntology/HumanDiseaseOntology/refs/heads/main/src/ontology/HumanDO.json`
+- Licencia: CC0 1.0 (dominio público)
+- Versión actual: 2026-06-30
+- Qué da: ontología jerárquica de enfermedades humanas con DOID (Disease Ontology ID), definiciones, sinónimos, y cross-references a ICD, MESH, NCI, SNOMED, UMLS
+- Estructura JSON: nodos con `id` (DOID URI), `lbl` (nombre), `meta.definition`, `meta.synonyms`, `meta.xrefs`
+- Para qué sirve: cubrir el gap de enfermedad → jerarquía y mapeo entre vocabularios (DOID → ICD-10 → MESH → SNOMED en un solo lugar)
+- Estado: **candidato a descargar localmente** (archivo manejable, CC0, sin registro)
+
+**HPO — Human Phenotype Ontology**
+- Fuente: https://hpo.jax.org
+- API: https://hpo.jax.org/data/api (endpoints REST, sin auth)
+- Descarga ontología: https://hpo.jax.org/data/ontology (link directo al JSON más reciente)
+- Formato: JSON OBO Graph — misma estructura que HumanDO.json (nodos con `id`, `lbl`, `meta`)
+- Qué da: mapeo enfermedad → fenotipos/síntomas clínicos. Cubre el gap más crítico del pipeline: "¿qué síntomas tiene esta enfermedad?"
+- Estructura: términos HP (ej: HP:0001945 = fiebre), relacionados con enfermedades vía OMIM/ORPHA IDs
+- Para qué sirve: permitir que el usuario describa síntomas en lugar de diagnósticos, y que el sistema infiera condiciones probables
+- Estado: **API disponible** (con timeouts frecuentes en la fecha de consulta); descarga local más confiable
+- Nota: HPO y DO son complementarios — DO define la jerarquía de enfermedades, HPO mapea cada enfermedad a sus síntomas
+
 ---
 
 ## Nice to have (futuro)
+
+**UMLS (Unified Medical Language System)**
+- Qué es: metatesauro del NLM que integra más de 200 vocabularios médicos en un sistema unificado: SNOMED CT, ICD-10, RxNorm, MeSH, LOINC, NCI Thesaurus, y muchos más. Permite mapear un concepto entre vocabularios (ej: "diabetes" en ICD-10 → SNOMED → MeSH).
+- URL: https://www.nlm.nih.gov/research/umls/
+- Acceso: registro gratuito en NLM (UMLS License Agreement). API REST disponible vía UMLS Terminology Services (UTS).
+- Para qué serviría: resolver ambigüedades entre vocabularios, mapear síntomas/enfermedades entre sistemas, y obtener relaciones semánticas entre conceptos (ej: "mecanismo de acción", "causa de", "hallazgo asociado a").
+- Estado: pendiente de evaluar. Requiere registro. Es la base sobre la que está construido RxNorm, así que hay solapamiento parcial.
 
 **SNOMED CT (Systematized Nomenclature of Medicine – Clinical Terms)**
 - Qué es: ontología clínica internacional mantenida por SNOMED International. Cubre enfermedades, procedimientos, hallazgos, anatomía, fármacos y sus relaciones jerárquicas.
@@ -78,6 +106,13 @@
 - Diferencia con OpenFDA: DailyMed es la fuente primaria (la FDA publica aquí primero); OpenFDA indexa el mismo contenido pero con API más amigable. Para el POC, OpenFDA alcanza.
 - Estado: pendiente de implementar; considerar si OpenFDA muestra gaps en cobertura o estructura.
 
+**drugs.com — Drug Interactions**
+- URL: https://www.drugs.com/drug_interactions.html
+- Qué es: base de datos de interacciones DDI curada clínicamente, con severidad (Major / Moderate / Minor / Unknown), descripción del mecanismo y recomendación de manejo
+- Acceso: web pública, sin API oficial documentada
+- Para qué serviría: referencia de validación manual durante desarrollo — útil para verificar que los resultados del pipeline coincidan con una fuente clínica reconocida
+- Estado: no integrable como API por ahora; usar como referencia humana
+
 **CDSS (Clinical Decision Support System)**
 - Qué es: sistema que asiste al profesional de salud en la toma de decisiones clínicas combinando datos del paciente con conocimiento médico estructurado. Puede alertar sobre interacciones, contraindicaciones, dosificación, o sugerir diagnósticos diferenciales.
 - Para qué serviría: Medix es en esencia un CDSS liviano. Integrar con un CDSS establecido (ej: Isabel DDx, ClinicalKey, Micromedex) agregaría base de conocimiento validada y curada clínicamente.
@@ -87,6 +122,22 @@
 ---
 
 ## Lo que descartamos y por qué
+
+**ClinPGx / PharmGKB**
+- URL: https://www.clinpgx.org / API: https://api.pharmgkb.org/
+- Qué es: base de **farmacogenómica** (gene-drug), no DDI. Documenta cómo variantes genéticas (ej: CYP2C9 *2/*3) afectan la metabolización de un medicamento.
+- Por qué no sirve para Medix ahora: no cubre interacciones droga-droga directas. La interacción warfarin+ibuprofen (verificado via API) no existe como par DDI — ClinPGx diría "el paciente con CYP2C9 *3 metaboliza warfarin lento", no "no combines estas dos drogas".
+- Podría ser útil en fase avanzada si incorporamos datos del paciente (genotipo), pero requiere otro nivel de contexto clínico que está fuera del scope del POC.
+
+**SIDER**
+- Base de datos de efectos adversos de medicamentos extraídos de prospectos.
+- Descartado: última actualización 2015, sin mantenimiento activo.
+
+**STITCH**
+- Base de interacciones droga-proteína del EMBL.
+- Descartado: última actualización ~2015, sin mantenimiento activo.
+
+
 
 **DDInter 2.0**
 - Solo están disponibles para descarga 8 de los ~14 grupos ATC (faltan C-cardiovascular, N-nervioso, M-musculoesquelético, G-genitourinario — los más relevantes clínicamente)
